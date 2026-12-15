@@ -1,0 +1,24 @@
+name: Rust Verify
+description: Runs Clippy lints and uniit tests for Rust crate
+inputs:
+  strict-lint:
+    description: Fail on Clippy warnings
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Check toolchain
+      shell: bash
+      run: rustc --version && cargo --version
+    -  name: Run Clippy
+       shell: bash
+       run: |
+         if [ "${{ inputs.strict-lint }}" = "true"]; then
+           cargo clippy --all-targets -- -D warnings
+         else
+           cargo clippy --all-targets
+         fi
+    - name: Run unit tests
+      shell: bash
+      run: cargo test --verbose
